@@ -45,7 +45,7 @@ flowchart LR
 
 ### 1. 근거 등급(A/B/C) 분리와 빌드 타임 문구 동기화 가드 (`assert-claim-sync`)
 
-요금, 시간표, 환승 규칙 등 변동 가능성이 있는 58개 사실 데이터([`src/content/claims.json`](src/content/claims.json))와 34개 현장 소통 문장([`src/content/phrases.json`](src/content/phrases.json)), 7개 언어 UI 번역을 분리해 관리합니다. 빌드 타임([`scripts/check-content.mts`](scripts/check-content.mts))에 [`src/content/schema.ts`](src/content/schema.ts)의 Zod 스키마와 정규식 단어 경계 검사(`hasNumber`, `assert-claim-sync`)를 실행하여, `data` 필드의 요금이나 시간 숫자가 7개 언어 번역 문장 전체에 정확히 동일한 값으로 포함되어 있는지 대조하고 불일치 시 빌드를 즉시 중단합니다. 또한 매주 실행되는 출처 감시 스크립트([`scripts/check-sources.mts`](scripts/check-sources.mts), [`scripts/sources-lib.mts`](scripts/sources-lib.mts))가 외부 공식 안내 페이지의 변동을 점검합니다.
+요금, 시간표, 환승 규칙 등 변동 가능성이 있는 58개 사실 데이터([`src/content/claims.json`](src/content/claims.json))와 34개 현장 소통 문장([`src/content/phrases.json`](src/content/phrases.json)), 7개 언어 UI 번역을 분리해 관리합니다. 빌드 타임([`scripts/check-content.mts`](scripts/check-content.mts))에 [`src/content/schema.ts`](src/content/schema.ts)의 Zod 스키마와 정규식 단어 경계 검사(`hasNumber`, `assert-claim-sync`)를 실행하여, `data` 필드의 요금이나 시간 숫자가 7개 언어 번역 문장 전체에 정확히 동일한 값으로 포함되어 있는지 대조하고 불일치 시 빌드를 즉시 중단합니다. 또한 매주 실행되는 출처 감시 스크립트([`scripts/check-sources.mts`](scripts/check-sources.mts), [`scripts/sources-lib.mts`](scripts/sources-lib.mts))가 외부 공식 안내 페이지의 변동을 점검하며, 로컬 감사 환경에서는 브라우저 정적 번들에 의존성을 추가하지 않은 채 선택적으로 [`citeguard`](https://github.com/seungwoo7050/citeguard) 서버와 연동해 표 행 교차나 문맥 변조 여부를 추가 대조할 수 있습니다.
 
 ### 2. 서버 없는 정적 빌드와 서비스 워커 사전 캐시
 
@@ -96,12 +96,12 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
-| 명령                  | 설명                                                                                                 |
-| --------------------- | ---------------------------------------------------------------------------------------------------- |
-| `npm run verify:fast` | 콘텐츠 스키마 및 동기화 검사, 린트, 타입 검사, 포맷 검사, 단위 테스트(Vitest), 정적 규칙 및 디자인 토큰 검사 |
-| `npm run check:budget` | 정적 산출물(`out/`)의 단일 JS 청크(550KB), 총 프리캐시(14MB), 필수 오프라인 경로 예산 검증 |
-| `npm run verify`      | `verify:fast` 실행 후 정적 빌드(`out/`, `sw.js`, `_headers`) 및 Playwright E2E 전체 검증             |
-| `npm run deploy`      | 정적 빌드 산출물(`out/`)을 Cloudflare Workers 정적 자산으로 배포                                     |
+| 명령                   | 설명                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm run verify:fast`  | 콘텐츠 스키마 및 동기화 검사, 린트, 타입 검사, 포맷 검사, 단위 테스트(Vitest), 정적 규칙 및 디자인 토큰 검사 |
+| `npm run check:budget` | 정적 산출물(`out/`)의 단일 JS 청크(550KB), 총 프리캐시(14MB), 필수 오프라인 경로 예산 검증                   |
+| `npm run verify`       | `verify:fast` 실행 후 정적 빌드(`out/`, `sw.js`, `_headers`) 및 Playwright E2E 전체 검증                     |
+| `npm run deploy`       | 정적 빌드 산출물(`out/`)을 Cloudflare Workers 정적 자산으로 배포                                             |
 
 CI 파이프라인은 모든 Pull Request에서 정적 검사, 빌드, 번들 예산 게이트, Playwright E2E 테스트, Cloudflare Workers PR 프리뷰 배포를 순서대로 실행하며, 모두 통과하면 `main` 브랜치를 Cloudflare Workers에 배포합니다.
 
